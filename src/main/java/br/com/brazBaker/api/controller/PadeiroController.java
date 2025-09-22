@@ -5,7 +5,6 @@ import br.com.brazBaker.api.padeiro.DadosListagemPadeiro;
 import br.com.brazBaker.api.padeiro.Padeiro;
 import br.com.brazBaker.api.padeiro.PadeiroRepository;
 import jakarta.validation.Valid;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,8 +14,11 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/padeiros")
 public class PadeiroController {
 
-    @Autowired
     private PadeiroRepository padeiroRepository;
+
+    public PadeiroController(PadeiroRepository padeiroRepository) {
+        this.padeiroRepository = padeiroRepository;
+    }
 
     @PostMapping
     @Transactional
@@ -28,4 +30,5 @@ public class PadeiroController {
     public Page<DadosListagemPadeiro> listar(Pageable paginacao){
         return padeiroRepository.findAll(paginacao).map(DadosListagemPadeiro::new);
     }
+
 }

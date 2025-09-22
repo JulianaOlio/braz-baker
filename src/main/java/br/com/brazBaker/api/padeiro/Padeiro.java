@@ -32,6 +32,5 @@ public class Padeiro {
         this.telefone = dados.telefone();
         this.especialidade = dados.especialidade();
         this.endereco = new Endereco(dados.endereco());
-
     }
 }
