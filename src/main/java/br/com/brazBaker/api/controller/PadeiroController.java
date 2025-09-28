@@ -1,12 +1,10 @@
 package br.com.brazBaker.api.controller;
 
-import br.com.brazBaker.api.padeiro.DadosCadastroPadeiro;
-import br.com.brazBaker.api.padeiro.DadosListagemPadeiro;
-import br.com.brazBaker.api.padeiro.Padeiro;
-import br.com.brazBaker.api.padeiro.PadeiroRepository;
+import br.com.brazBaker.api.padeiro.*;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -14,7 +12,7 @@ import org.springframework.web.bind.annotation.*;
 @RequestMapping("/padeiros")
 public class PadeiroController {
 
-    private PadeiroRepository padeiroRepository;
+    private final PadeiroRepository padeiroRepository;
 
     public PadeiroController(PadeiroRepository padeiroRepository) {
         this.padeiroRepository = padeiroRepository;
@@ -22,13 +20,29 @@ public class PadeiroController {
 
     @PostMapping
     @Transactional
-    public void cadastrar(@RequestBody @Valid DadosCadastroPadeiro dados){
+    public void cadastrar(@RequestBody @Valid DadosCadastroPadeiro dados) {
         padeiroRepository.save(new Padeiro(dados));
     }
 
     @GetMapping
-    public Page<DadosListagemPadeiro> listar(Pageable paginacao){
-        return padeiroRepository.findAll(paginacao).map(DadosListagemPadeiro::new);
+    public Page<DadosListagemPadeiro> listar(
+            @PageableDefault(size = 10, sort = {"nome"})
+            Pageable paginacao
+    ) {
+        return padeiroRepository.findAllByAtivoTrue(paginacao).map(DadosListagemPadeiro::new);
     }
 
+    @PutMapping
+    @Transactional
+    public void atualizar(@RequestBody @Valid DadosAtualizacaoPadeiro dadosAtualizacaoPadeiro) {
+        var padeiro = padeiroRepository.getReferenceById(dadosAtualizacaoPadeiro.id());
+        padeiro.atualizarInformacoes(dadosAtualizacaoPadeiro);
+    }
+
+    @DeleteMapping("/{id}")
+    @Transactional
+    public void excluir(@PathVariable Long id) {
+        var padeiro = padeiroRepository.getReferenceById(id);
+        padeiro.excluir();
+    }
 }

@@ -7,21 +7,10 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 
 public record DadosCadastroPadeiro(
-        @NotBlank
-        String nome,
-
-        @NotBlank
-        @Email
-        String email,
-
-        @NotBlank
-        String telefone,
-
-        @NotNull
-        Especialidade especialidade,
-
-        @NotNull
-        @Valid
-        DadosEndereco endereco
+        @NotBlank String nome,
+        @NotBlank @Email String email,
+        @NotBlank String telefone,
+        @NotNull Especialidade especialidade,
+        @NotNull @Valid DadosEndereco endereco
 ) {
 }
