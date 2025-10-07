@@ -42,6 +42,9 @@ public class Padeiro {
         if (dadosAtualizacaoPadeiro.nome() != null) {
             this.nome = dadosAtualizacaoPadeiro.nome();
         }
+        if (dadosAtualizacaoPadeiro.email() != null){
+            this.email = dadosAtualizacaoPadeiro.email();
+        }
         if (dadosAtualizacaoPadeiro.telefone() != null) {
             this.telefone = dadosAtualizacaoPadeiro.telefone();
         }

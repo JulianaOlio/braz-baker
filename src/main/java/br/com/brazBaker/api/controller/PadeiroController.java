@@ -5,8 +5,10 @@ import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.web.PageableDefault;
+import org.springframework.http.ResponseEntity;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.util.UriComponentsBuilder;
 
 @RestController
 @RequestMapping("/padeiros")
@@ -20,29 +22,36 @@ public class PadeiroController {
 
     @PostMapping
     @Transactional
-    public void cadastrar(@RequestBody @Valid DadosCadastroPadeiro dados) {
-        padeiroRepository.save(new Padeiro(dados));
+    public ResponseEntity cadastrar(@RequestBody @Valid DadosCadastroPadeiro dados, UriComponentsBuilder uriBuilder) {
+        var padeiro = new Padeiro(dados);
+        padeiroRepository.save(padeiro);
+        var uri = uriBuilder.path("/padeiros/{id}").buildAndExpand(padeiro.getId()).toUri();
+        return ResponseEntity.created(uri).body(new DadosDetalhamentoPadeiro(padeiro));
     }
 
     @GetMapping
-    public Page<DadosListagemPadeiro> listar(
+    public ResponseEntity<Page<DadosListagemPadeiro> > listar(
             @PageableDefault(size = 10, sort = {"nome"})
             Pageable paginacao
     ) {
-        return padeiroRepository.findAllByAtivoTrue(paginacao).map(DadosListagemPadeiro::new);
+        var page = padeiroRepository.findAllByAtivoTrue(paginacao).map(DadosListagemPadeiro::new);
+        return ResponseEntity.ok(page);
     }
 
     @PutMapping
     @Transactional
-    public void atualizar(@RequestBody @Valid DadosAtualizacaoPadeiro dadosAtualizacaoPadeiro) {
+    public ResponseEntity atualizar(@RequestBody @Valid DadosAtualizacaoPadeiro dadosAtualizacaoPadeiro) {
         var padeiro = padeiroRepository.getReferenceById(dadosAtualizacaoPadeiro.id());
         padeiro.atualizarInformacoes(dadosAtualizacaoPadeiro);
+
+        return ResponseEntity.ok(new DadosDetalhamentoPadeiro(padeiro));
     }
 
     @DeleteMapping("/{id}")
     @Transactional
-    public void excluir(@PathVariable Long id) {
+    public ResponseEntity excluir(@PathVariable Long id) {
         var padeiro = padeiroRepository.getReferenceById(id);
         padeiro.excluir();
+        return ResponseEntity.noContent().build();
     }
 }

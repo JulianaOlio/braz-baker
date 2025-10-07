@@ -8,6 +8,7 @@ public record DadosAtualizacaoPadeiro(
         @NotNull
         Long id,
         String nome,
+        String email,
         String telefone,
         @Valid DadosEndereco endereco
 ) {
